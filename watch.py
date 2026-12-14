@@ -104,7 +104,9 @@ def publish(cand):
         fh.write("\n")
     write_extract_txt(cand["source"])
     git("add", "report.json", "extract.txt", "README.md")
-    git("commit", "-m", f"report: {len(cand['values'])} values from {cand['source'][:60]}")
+    changed = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True).stdout.strip()
+    if changed:
+        git("commit", "-m", f"report: {len(cand['values'])} values from {cand['source'][:60]}")
     for _ in range(3):
         try:
             git("push", "origin", "HEAD:main")
